@@ -1,4 +1,4 @@
-import { Zap, PlusSquare } from 'lucide-react';
+import { PlusSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useState, useEffect } from 'react';
@@ -29,7 +29,23 @@ const Navbar = () => {
                     <div className="flex items-center gap-2">
                         <Link to="/" className="flex items-center gap-2 group">
                             <div className="p-2 rounded-xl transition-transform group-hover:scale-110" style={{ backgroundColor: 'var(--text-primary)' }}>
-                                <Zap size={20} style={{ color: 'var(--bg-primary)', fill: 'var(--bg-primary)' }} />
+                                <svg
+                                    width="28"
+                                    height="28"
+                                    viewBox="0 0 64 64"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path d="M13 18L23 14V43L13 47V18Z" fill="white"/>
+                                    <path d="M41 29L51 25V52H41V29Z" fill="white"/>
+                                    <path
+                                        d="M10 53C18 40 29 29 48 15"
+                                        stroke="white"
+                                        strokeWidth="7"
+                                        strokeLinecap="round"
+                                    />
+                                    <path d="M39 12L56 8L52 25L47 18L39 12Z" fill="white"/>
+                                </svg>
                             </div>
                             <span className="text-2xl font-black tracking-tighter" style={{ color: 'var(--text-primary)' }}>
                                 HirePath
