@@ -246,3 +246,61 @@ exports.importQuestions = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
+
+// Generate and save one missing answer per request.
+exports.generateNextAnswer = async (req, res) => {
+    try {
+        const where = {
+            status: "APPROVED",
+            OR: [
+                { answer: null },
+                { answer: "" }
+            ]
+        };
+
+        const question = await prisma.question.findFirst({
+            where,
+            orderBy: { createdAt: "asc" }
+        });
+
+        if (!question) {
+            return res.json({
+                message: "All approved questions already have answers.",
+                completed: true,
+                remaining: 0
+            });
+        }
+
+        const answer = await groqService.generateAnswer(question);
+
+        if (!answer || !answer.trim()) {
+            throw new Error("Groq returned an empty answer.");
+        }
+
+        const updatedQuestion = await prisma.question.update({
+            where: { id: question.id },
+            data: { answer }
+        });
+
+        const remaining = await prisma.question.count({ where });
+
+        return res.json({
+            message: "Answer generated and saved successfully.",
+            completed: false,
+            remaining,
+            question: {
+                id: updatedQuestion.id,
+                company: updatedQuestion.company,
+                category: updatedQuestion.category,
+                description: updatedQuestion.description,
+                answer: updatedQuestion.answer
+            }
+        });
+    } catch (err) {
+        console.error("Batch answer generation failed:", err);
+        return res.status(502).json({
+            message: "Answer generation failed. The question was not updated.",
+            error: err.message
+        });
+    }
+};

@@ -1,4 +1,5 @@
 const express = require("express");
+const { generateNextAnswer } = require("../controllers/questionController");
 const router = express.Router();
 const {
     createQuestion,
@@ -67,5 +68,6 @@ const { getStats, updateStats, importQuestions } = require("../controllers/quest
 router.get("/stats", getStats);
 router.patch("/admin/stats", adminAuth, updateStats);
 router.post("/admin/import", adminAuth, importQuestions);
+router.post("/admin/generate-next-answer", adminAuth, generateNextAnswer);
 
 module.exports = router;
