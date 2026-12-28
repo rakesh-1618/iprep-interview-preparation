@@ -1,6 +1,8 @@
 import React, { useState, memo } from 'react';
 import { Search, Loader2, ChevronLeft, ChevronRight, ArrowUp, Calendar, Bookmark, Briefcase, Code } from 'lucide-react';
 import { format } from 'date-fns';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 const QuestionCard = memo(({ question, onUpvote, onBookmark }) => {
     const [isExpanded, setIsExpanded] = useState(false);
@@ -102,9 +104,15 @@ const QuestionCard = memo(({ question, onUpvote, onBookmark }) => {
                         </span>
                     </div>
 
-                    <div className="text-sm leading-relaxed whitespace-pre-line p-6 rounded-2xl border italic"
-                        style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
-                        {question.answer || "This question is still being analyzed by Groq AI. Please check back in a few minutes."}
+                    <div
+                        className="text-sm leading-relaxed p-6 rounded-2xl border overflow-hidden"
+                        style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}
+                    >
+                        <div className="space-y-4 [&_strong]:font-bold [&_strong]:text-[var(--text-primary)] [&_h1]:text-xl [&_h1]:font-bold [&_h2]:text-lg [&_h2]:font-bold [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_p]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-zinc-900 [&_pre]:p-4 [&_pre]:text-zinc-100 [&_code]:font-mono [&_code]:text-xs [&_blockquote]:border-l-4 [&_blockquote]:pl-4">
+                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                {question.answer || "This question is still being analyzed. Please check back in a few minutes."}
+                            </ReactMarkdown>
+                        </div>
                     </div>
 
                     <p className="text-[9px] text-center italic" style={{ color: 'var(--text-muted)' }}>
