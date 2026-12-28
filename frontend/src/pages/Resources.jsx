@@ -68,7 +68,7 @@ const Resources = () => {
                                     href={link.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center justify-between p-5 border rounded-2xl hover:bg-black hover:text-white transition-all group font-bold text-sm tracking-tight"
+                                    className="flex items-center justify-between p-5 border rounded-2xl hover:bg-[#17243A] hover:text-white transition-all group font-bold text-sm tracking-tight"
                                     style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}
                                 >
                                     <span className="truncate pr-4">{link.label}</span>

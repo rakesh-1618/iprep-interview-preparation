@@ -11,18 +11,18 @@
 /* ===== Light theme (Updated for minimal B&W) ===== */
 :root {
   --bg-primary: #ffffff;
-  --bg-secondary: #fafafa;
+  --bg-secondary: #f4f6f9;
   --bg-card: #ffffff;
-  --bg-input: #f9f9f9;
-  --text-primary: #000000;
-  --text-secondary: #171717;
-  --text-muted: #737373;
-  --border-color: #e5e5e5;
-  --border-hover: #a3a3a3;
-  --nav-bg: rgba(255, 255, 255, 0.9);
-  --btn-primary-bg: #000000;
+  --bg-input: #f8fafc;
+  --text-primary: #17243a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --border-hover: #cbd5e1;
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --btn-primary-bg: #17243a;
   --btn-primary-text: #ffffff;
-  --accent-color: #000000;
+  --accent-color: #17243a;
   color-scheme: light;
 }
 

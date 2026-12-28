@@ -1,6 +1,6 @@
-# IPREP - Interview Preparation & Experience Share
+# HirePath - Interview Preparation & Experience Share
 
-IPREP is a comprehensive, community-driven platform designed to help students and professionals prepare for technical and behavioral interviews. It allows users to browse real interview questions, share their own interview experiences, and access curated preparation resources.
+HirePath is a comprehensive, community-driven platform designed to help students and professionals prepare for technical and behavioral interviews. It allows users to browse real interview questions, share their own interview experiences, and access curated preparation resources.
 
 ---
 
@@ -23,7 +23,7 @@ IPREP is a comprehensive, community-driven platform designed to help students an
 
 ## Tech Stack
 
-**IPREP** is built on the robust **MERN** stack, utilizing modern tools for speed and scalability.
+**HirePath** is built on the robust **MERN** stack, utilizing modern tools for speed and scalability.
 
 * **Frontend**:
   * [React](https://react.dev/) (v19) with [Vite](https://vitejs.dev/)
@@ -41,7 +41,7 @@ IPREP is a comprehensive, community-driven platform designed to help students an
 ## Project Structure
 
 ```text
-IPREP/
+HirePath/
 ├── backend/                  # Express.js REST API
 │   ├── controllers/          # Business logic handling requests
 │   ├── prisma/               # Database schema & migrations

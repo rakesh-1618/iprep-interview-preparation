@@ -12,7 +12,7 @@ const HRInterviews = () => {
         setLoading(true);
         try {
             const { data } = await axios.get(`${API_URL}/api/questions`, {
-                params: { interviewRound: 'HR Round' }
+                params: { interviewRound: 'HR Round', limit: 100 }
             });
             setQuestions(data.questions);
         } catch (err) {

@@ -82,7 +82,7 @@ const QuestionCard = memo(({ question, onUpvote, onBookmark }) => {
                             />
                         </button>
 
-                        <button className="text-[10px] uppercase tracking-widest font-black px-4 py-2 rounded-full border transition-all group-hover:bg-black group-hover:text-white w-full md:w-auto"
+                        <button className="text-[10px] uppercase tracking-widest font-black px-4 py-2 rounded-full border transition-all group-hover:bg-[#17243A] group-hover:text-white w-full md:w-auto"
                             style={{ borderColor: 'var(--border-color)' }}>
                             {isExpanded ? 'Hide Answer' : 'Show Answer'}
                         </button>

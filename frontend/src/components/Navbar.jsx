@@ -32,7 +32,7 @@ const Navbar = () => {
                                 <Zap size={20} style={{ color: 'var(--bg-primary)', fill: 'var(--bg-primary)' }} />
                             </div>
                             <span className="text-2xl font-black tracking-tighter" style={{ color: 'var(--text-primary)' }}>
-                                Iprep
+                                HirePath
                             </span>
                         </Link>
                     </div>

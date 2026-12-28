@@ -70,10 +70,10 @@ const Home = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
                 <div>
                     <h1 className="text-4xl md:text-6xl font-black mb-4 flex items-center gap-4 tracking-tighter" style={{ color: 'var(--text-primary)' }}>
-                        Iprep Central
+                        InterviewPrep
                     </h1>
                     <p className="max-w-lg text-lg font-medium" style={{ color: 'var(--text-muted)' }}>
-                        Real interview questions from top companies, verified by our community and moderators.
+                        Practice company-oriented interview questions across leading companies, curated to help you prepare for technical and HR interviews.
                     </p>
                 </div>
 

@@ -272,7 +272,7 @@ const Upload = () => {
                                                         <span key={tech} className="border px-2 py-0.5 rounded-lg text-[9px] uppercase font-bold flex items-center gap-1"
                                                             style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-color)', color: 'var(--text-muted)' }}>
                                                             {tech}
-                                                            <button type="button" onClick={() => removeTech(question.id, tech)} className="hover:text-black">×</button>
+                                                            <button type="button" onClick={() => removeTech(question.id, tech)} className="hover:text-[#17243A]">×</button>
                                                         </span>
                                                     ))}
                                                 </div>
