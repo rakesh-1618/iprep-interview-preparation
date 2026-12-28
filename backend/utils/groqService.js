@@ -1,60 +1,100 @@
 const Groq = require("groq-sdk");
 
-const groq = new Groq({
-    apiKey: process.env.GROQ_API_KEY
-});
+let groq;
 
-/**
- * Generates a professional interview answer for a given question.
- * @param {Object} question - The question object containing description, role, techStack, etc.
- * @returns {Promise<string>} - The generated answer.
- */
-exports.generateAnswer = async (question) => {
+const getGroqClient = () => {
     if (!process.env.GROQ_API_KEY) {
-        console.warn("GROQ_API_KEY is not defined in .env. Skipping AI generation.");
-        return "AI Answer generation is pending API key configuration.";
+        throw new Error("GROQ_API_KEY is not configured.");
     }
 
-    try {
-        const prompt = `
-            You are a senior technical interviewer and expert software engineer.
-            Provide a concise, professional, and well-structured answer to the following interview question.
-            
-            Context:
-            - Role: ${question.role}
-            - Company: ${question.company}
-            - Tech Stack: ${question.techStack.join(", ")}
-            - Question: ${question.description}
-            
-            Requirements:
-            1. Keep the answer professional and easy to understand.
-            2. Use bullet points for steps or key points if applicable.
-            3. If it's a coding question, provide a brief logic explanation.
-            4. Keep the total length under 300 words.
-            5. Do not include any introductory or concluding remarks like "Here is the answer".
-        `;
+    if (!groq) {
+        groq = new Groq({
+            apiKey: process.env.GROQ_API_KEY
+        });
+    }
 
-        const chatCompletion = await groq.chat.completions.create({
+    return groq;
+};
+
+exports.generateAnswer = async (question) => {
+    const isHR =
+        question.category === "HR" ||
+        /HR Round|Behavioral/i.test(question.interviewRound || "");
+
+    const techStack = Array.isArray(question.techStack)
+        ? question.techStack.join(", ")
+        : "Not specified";
+
+    const prompt = isHR
+        ? `
+You are an experienced HR interviewer and career coach.
+
+Prepare a professional sample answer for this HR or behavioral interview question.
+
+Question: ${question.description}
+
+Requirements:
+1. Write in natural, conversational first-person language.
+2. For behavioral questions, use the STAR method where appropriate.
+3. Never invent the candidate's personal history, employment, achievements, skills, metrics, or experiences.
+4. Use clear placeholders such as [your project], [your achievement], or [your experience] wherever personal details are required.
+5. For 'Tell me about yourself', provide a customizable introduction covering education, skills, projects, and career goals. Do not invent employment history.
+6. For behavioral questions, provide a STAR structure with placeholders instead of fabricated events or results.
+7. For general HR questions, provide a realistic and adaptable sample response.
+8. Keep the answer concise, ideally under 250 words.
+9. Do not include introductory or concluding remarks.
+`
+        : `
+You are a senior technical interviewer and expert software engineer.
+
+Prepare a professional interview answer for the following question.
+
+Context:
+- Role: ${question.role || "Not specified"}
+- Company: ${question.company || "Not specified"}
+- Tech Stack: ${techStack}
+- Difficulty: ${question.difficulty || "Not specified"}
+- Question: ${question.description}
+
+Requirements:
+1. Explain the concept accurately and clearly.
+2. Use bullet points where appropriate.
+3. For coding questions, explain the logic and include code when useful.
+4. Keep the answer under 300 words.
+5. Make the answer relevant to the role and technology.
+6. Do not include introductory or concluding remarks.
+`;
+
+    try {
+        const client = getGroqClient();
+
+        const response = await client.chat.completions.create({
+            model: "openai/gpt-oss-120b",
             messages: [
                 {
                     role: "system",
-                    content: "You are a helpful assistant that provides professional interview answers."
+                    content: "You provide accurate, practical, professional interview preparation answers."
                 },
                 {
                     role: "user",
                     content: prompt
                 }
             ],
-            model: "llama-3.3-70b-versatile", // Using a supported Groq model
             temperature: 0.7,
             max_tokens: 1024,
             top_p: 1,
-            stream: false,
+            stream: false
         });
 
-        return chatCompletion.choices[0]?.message?.content || "No answer generated.";
+        const answer = response.choices[0]?.message?.content?.trim();
+
+        if (!answer) {
+            throw new Error("Groq returned an empty answer.");
+        }
+
+        return answer;
     } catch (error) {
-        console.error("Error generating answer with Groq:", error);
-        return "Failed to generate AI answer. Please try again later.";
+        console.error("Groq answer generation failed:", error);
+        throw error;
     }
 };
