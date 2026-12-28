@@ -247,59 +247,145 @@ exports.importQuestions = async (req, res) => {
     }
 };
 
-// Generate and save one missing answer per request.
+// Atomically claim and generate one missing answer per request.
 exports.generateNextAnswer = async (req, res) => {
-    try {
-        const where = {
-            status: "APPROVED",
-            OR: [
-                { answer: null },
-                { answer: "" }
-            ]
-        };
+    const claimToken = `__IPREP_GENERATING__:${Date.now()}:${Math.random()}`;
 
-        const question = await prisma.question.findFirst({
-            where,
-            orderBy: { createdAt: "asc" }
+    let claimedQuestion = null;
+
+    const missingWhere = {
+        status: "APPROVED",
+        OR: [
+            { answer: null },
+            { answer: "" }
+        ]
+    };
+
+    try {
+        // Recover claims abandoned by terminated serverless requests.
+        const existingClaims = await prisma.question.findMany({
+            where: {
+                status: "APPROVED",
+                answer: { startsWith: "__IPREP_GENERATING__:" }
+            },
+            select: { id: true, answer: true }
         });
 
-        if (!question) {
+        for (const claim of existingClaims) {
+            const claimedAt = Number(claim.answer.split(":")[1]);
+
+            if (!Number.isFinite(claimedAt) || Date.now() - claimedAt > 5 * 60 * 1000) {
+                await prisma.question.updateMany({
+                    where: {
+                        id: claim.id,
+                        answer: claim.answer
+                    },
+                    data: { answer: null }
+                });
+            }
+        }
+
+        // Retry candidate selection if another worker claims it first.
+        for (let attempt = 0; attempt < 20; attempt++) {
+            const candidate = await prisma.question.findFirst({
+                where: missingWhere,
+                orderBy: { createdAt: "asc" }
+            });
+
+            if (!candidate) break;
+
+            const claim = await prisma.question.updateMany({
+                where: {
+                    id: candidate.id,
+                    status: "APPROVED",
+                    OR: [
+                        { answer: null },
+                        { answer: "" }
+                    ]
+                },
+                data: { answer: claimToken }
+            });
+
+            if (claim.count === 1) {
+                claimedQuestion = candidate;
+                break;
+            }
+        }
+
+        if (!claimedQuestion) {
+            const [remaining, activeClaims] = await Promise.all([
+                prisma.question.count({ where: missingWhere }),
+                prisma.question.count({
+                    where: {
+                        status: "APPROVED",
+                        answer: { startsWith: "__IPREP_GENERATING__:" }
+                    }
+                })
+            ]);
+
             return res.json({
-                message: "All approved questions already have answers.",
-                completed: true,
-                remaining: 0
+                message: activeClaims
+                    ? "Other workers are currently generating answers."
+                    : "All approved questions already have answers.",
+                completed: remaining === 0 && activeClaims === 0,
+                busy: activeClaims > 0,
+                remaining: remaining + activeClaims
             });
         }
 
-        const answer = await groqService.generateAnswer(question);
+        const answer = await groqService.generateAnswer(claimedQuestion);
 
         if (!answer || !answer.trim()) {
             throw new Error("Groq returned an empty answer.");
         }
 
-        const updatedQuestion = await prisma.question.update({
-            where: { id: question.id },
+        const saved = await prisma.question.updateMany({
+            where: {
+                id: claimedQuestion.id,
+                answer: claimToken
+            },
             data: { answer }
         });
 
-        const remaining = await prisma.question.count({ where });
+        if (saved.count !== 1) {
+            throw new Error("Could not save the generated answer.");
+        }
+
+        const remaining = await prisma.question.count({
+            where: missingWhere
+        });
 
         return res.json({
             message: "Answer generated and saved successfully.",
             completed: false,
             remaining,
             question: {
-                id: updatedQuestion.id,
-                company: updatedQuestion.company,
-                category: updatedQuestion.category,
-                description: updatedQuestion.description,
-                answer: updatedQuestion.answer
+                id: claimedQuestion.id,
+                company: claimedQuestion.company,
+                category: claimedQuestion.category,
+                description: claimedQuestion.description,
+                answer
             }
         });
+
     } catch (err) {
+        // Release the claim if generation or saving fails.
+        if (claimedQuestion) {
+            await prisma.question.updateMany({
+                where: {
+                    id: claimedQuestion.id,
+                    answer: claimToken
+                },
+                data: { answer: null }
+            }).catch(releaseError => {
+                console.error("Failed to release question claim:", releaseError);
+            });
+        }
+
         console.error("Batch answer generation failed:", err);
+
         return res.status(502).json({
-            message: "Answer generation failed. The question was not updated.",
+            message: "Answer generation failed. The question can be retried.",
             error: err.message
         });
     }
